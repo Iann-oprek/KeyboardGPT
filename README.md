@@ -133,6 +133,12 @@ See Demo Videos above
 - Groq
 - OpenRouter
 - Claude
+- Mistral
+- **Custom (OpenAI-compatible)** — untuk provider lokal/self-hosted yang punya endpoint `/chat/completions` (Ollama, LM Studio, llama.cpp, vLLM, LocalAI). Pilih model **Custom**, lalu isi:
+  - **Base Url**: tanpa slash di akhir, contoh `http://10.0.2.2:11434/v1` (Ollama di emulator) atau `http://192.168.1.10:11434/v1` (HP ke PC di WiFi sama).
+  - **Sub Model**: nama model sesuai server, contoh `llama3.2`.
+  - **Api Key**: boleh kosong untuk server lokal yang tidak butuh auth.
+  - **Max Tokens / Temperature / Top P**: opsional, dikirim sebagai `max_tokens`/`temperature`/`top_p` (bukan `max_completion_tokens`, supaya kompatibel dengan Ollama & LM Studio).
 
 More suggestions are welcome !
 
