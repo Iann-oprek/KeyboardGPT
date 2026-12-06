@@ -83,6 +83,8 @@ public abstract class LanguageModelClient {
             case Mistral:
                 return new MistralClient();
             case ChatGPT:
+            case Custom:
+                return new CustomClient();
             default:
                 return new ChatGPTClient();
         }
