@@ -19,6 +19,16 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: >-
+            platforms;android-36
+            build-tools;34.0.0
+
+      - name: Accept SDK licenses non-interactively
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed | tail -5
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
