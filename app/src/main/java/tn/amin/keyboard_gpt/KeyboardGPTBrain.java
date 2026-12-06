@@ -146,6 +146,30 @@ public class KeyboardGPTBrain implements InputEventListener, GenerativeAIListene
         IMSController.getInstance().endInputLock();
         clearGeneratingContent();
         IMSController.getInstance().startNotifyInput();
+        String message = describeError(t);
+        UiInteractor.getInstance().toastLong(message);
+
+        // ganti placeholder "<Generating Content...>" dengan pesan error, biar jelas apa yang terjadi
+        clearGeneratingContent();
+        IMSController.getInstance().commit(message);
+    }
+
+    private String describeError(Throwable t) {
+        Throwable cause = t;
+        StringBuilder chain = new StringBuilder();
+        while (cause != null && cause.getCause() != null && cause.getCause() != cause) {
+            if (chain.length() > 0) chain.append(" -> ");
+            chain.append(cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage());
+            cause = cause.getCause();
+        }
+        if (chain.length() == 0) {
+            chain.append(t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
+        }
+        if (chain.length() > 300) {
+            chain.setLength(300);
+            chain.append("...");
+        }
+        return "AI error: " + chain;
     }
 
     @Override

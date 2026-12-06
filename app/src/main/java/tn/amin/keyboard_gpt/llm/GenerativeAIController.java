@@ -175,7 +175,12 @@ public class GenerativeAIController implements ConfigChangeListener {
             @Override
             public void onError(Throwable t) {
                 MainHook.log(t);
-                onComplete();
+                if (completed) {
+                    return;
+                }
+                completed = true;
+
+                mInteractor.post(() -> mListeners.forEach(l -> l.onAIError(t)));
             }
 
             @Override
@@ -186,8 +191,7 @@ public class GenerativeAIController implements ConfigChangeListener {
                 }
                 completed = true;
 
-                mInteractor.post(() ->
-                        mListeners.forEach(GenerativeAIListener::onAIComplete));
+                mInteractor.post(() -> mListeners.forEach(GenerativeAIListener::onAIComplete));
                 MainHook.log("Done");
             }
         });
