@@ -137,20 +137,20 @@ public class KeyboardGPTBrain implements InputEventListener, GenerativeAIListene
         clearGeneratingContent();
         IMSController.getInstance().flush();
         IMSController.getInstance().commit(chunk);
-        IMSController.getInstance().startInputLock();
+        // tidak startInputLock() di sini: lock hanya untuk saat generating, biar user bisa ngetik
+        // kapan saja (setiap token sebelumnya nge-lock ulang dan bikin ngetik diblokir sampai selesai)
     }
 
     @Override
     public void onAIError(Throwable t) {
         MainHook.log("[Brain] ONERROR");
         IMSController.getInstance().endInputLock();
-        clearGeneratingContent();
         IMSController.getInstance().startNotifyInput();
-        String message = describeError(t);
-        UiInteractor.getInstance().toastLong(message);
 
         // ganti placeholder "<Generating Content...>" dengan pesan error, biar jelas apa yang terjadi
+        String message = describeError(t);
         clearGeneratingContent();
+        UiInteractor.getInstance().toastLong(message);
         IMSController.getInstance().commit(message);
     }
 
