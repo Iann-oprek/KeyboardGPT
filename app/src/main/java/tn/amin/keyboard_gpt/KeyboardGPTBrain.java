@@ -116,7 +116,6 @@ public class KeyboardGPTBrain implements InputEventListener, GenerativeAIListene
         IMSController.getInstance().commit(STR_GENERATING_CONTENT);
 
         IMSController.getInstance().stopNotifyInput();
-        IMSController.getInstance().startInputLock();
 
         justPrepared = true;
     }
@@ -133,18 +132,20 @@ public class KeyboardGPTBrain implements InputEventListener, GenerativeAIListene
     @Override
     public void onAINext(String chunk) {
         MainHook.log("[Brain] ONNEXT");
-        IMSController.getInstance().endInputLock();
+        IMSController ims = IMSController.getInstance();
+        ims.stopNotifyInput();
         clearGeneratingContent();
-        IMSController.getInstance().flush();
-        IMSController.getInstance().commit(chunk);
-        // tidak startInputLock() di sini: lock hanya untuk saat generating, biar user bisa ngetik
-        // kapan saja (setiap token sebelumnya nge-lock ulang dan bikin ngetik diblokir sampai selesai)
+        ims.flush();
+        ims.commit(chunk);
+        ims.startNotifyInput();
+        // Jangan pernah menahan inputNotify = true antar callback:
+        // kalau false, onUpdateSelection akan langsung kembali ke onTextUpdate
+        // dan ketikan pengguna langsung diproses lagi.
     }
 
     @Override
     public void onAIError(Throwable t) {
         MainHook.log("[Brain] ONERROR");
-        IMSController.getInstance().endInputLock();
         IMSController.getInstance().startNotifyInput();
 
         // ganti placeholder "<Generating Content...>" dengan pesan error, biar jelas apa yang terjadi
@@ -175,9 +176,10 @@ public class KeyboardGPTBrain implements InputEventListener, GenerativeAIListene
     @Override
     public void onAIComplete() {
         MainHook.log("[Brain] ONCOMPLETE");
-        IMSController.getInstance().endInputLock();
+        IMSController ims = IMSController.getInstance();
+        ims.stopNotifyInput();
         clearGeneratingContent();
-        IMSController.getInstance().startNotifyInput();
+        ims.startNotifyInput();
     }
 
     @Override

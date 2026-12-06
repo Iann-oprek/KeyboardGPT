@@ -136,10 +136,11 @@ public class MainHook implements IXposedHookLoadPackage {
 
     @SuppressLint("ObsoleteSdkInt")
     private void hookInputConnection() {
+        // Tidak ada gate global lagi. Sebelumnya lock ini memblokir commitText
+        // termasuk ketikan pengguna, sehingga ngetik hilang saat generating.
+        // AI bisa menulis apa adanya; placeholder dibersihkan di clearGeneratingContent().
         XC_MethodHook conditionalGate = MethodHook.before(param -> {
-            if (IMSController.getInstance().isInputLocked()) {
-                param.setResult(false);
-            }
+            // sengaja kosong: jangan tolak apa pun
         });
 
         hookManager.hook(inputConnectionClass, "commitText",
